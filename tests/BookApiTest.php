@@ -3,12 +3,27 @@
 namespace App\Tests;
 
 use ApiPlatform\Symfony\Bundle\Test\ApiTestCase;
-use ApiPlatform\Symfony\Bundle\Test\RefreshDatabaseTrait;
 use App\Entity\Book;
+use Doctrine\ORM\Tools\SchemaTool;
 
 class BookApiTest extends ApiTestCase
 {
-    use RefreshDatabaseTrait;
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $kernel = self::bootKernel();
+        $manager = $kernel->getContainer()->get('doctrine')->getManager();
+        $metadata = $manager->getMetadataFactory()->getAllMetadata();
+
+        if (!$metadata) {
+            return;
+        }
+
+        $tool = new SchemaTool($manager);
+        $tool->dropSchema($metadata);
+        $tool->createSchema($metadata);
+    }
 
     public function testCreateAndGetBook(): void
     {
