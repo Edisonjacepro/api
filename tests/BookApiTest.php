@@ -12,8 +12,10 @@ class BookApiTest extends ApiTestCase
     {
         parent::setUp();
 
-        $kernel = self::bootKernel();
-        $manager = $kernel->getContainer()->get('doctrine')->getManager();
+        self::ensureKernelShutdown();
+        static::createClient();
+
+        $manager = static::getContainer()->get('doctrine')->getManager();
         $metadata = $manager->getMetadataFactory()->getAllMetadata();
 
         if (!$metadata) {
